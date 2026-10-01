@@ -1,0 +1,36 @@
+:root {
+  /* Palette */
+  --ink: #0a0a0a;
+  --ink-soft: #1a1814;
+  --cream: #f7f3ec;
+  --cream-deep: #efe8db;
+  --paper: #fffdf8;
+  --gold: #c9a84c;
+  --gold-light: #e8c97a;
+  --gold-dim: #7d6427;
+  --muted: #625b50;
+  --border: rgba(10, 10, 10, 0.12);
+  --border-strong: rgba(10, 10, 10, 0.22);
+  --danger: #b03a2e;
+  --danger-bg: #fbeeec;
+  --success: #2f7a4b;
+  --on-dark: rgba(255, 255, 255, 0.92);
+  --on-dark-muted: rgba(255, 255, 255, 0.6);
+  --on-dark-border: rgba(255, 255, 255, 0.1);
+
+  /* Type */
+  --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'DM Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Layout */
+  --gutter: clamp(1rem, 4vw, 4rem);
+  --content: 1180px;
+  --header-h: 68px;
+  --radius: 6px;
+  --radius-lg: 12px;
+  --shadow: 0 1px 2px rgba(10, 10, 10, 0.04), 0 8px 24px rgba(10, 10, 10, 0.06);
+  --shadow-lg: 0 20px 48px rgba(10, 10, 10, 0.1);
+  --focus: 0 0 0 3px rgba(201, 168, 76, 0.55);
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

@@ -1,1530 +1,504 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>GhostDraft — Your AI LinkedIn Ghostwriter</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
-<!-- Font Awesome for App Icons -->
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
-<style>
-  :root {
-    --ink: #0a0a0a;
-    --cream: #f7f3ec;
-    --gold: #c9a84c;
-    --gold-light: #e8c97a;
-    --gold-dim: #8a6f2e;
-    --muted: #6b6459;
-    --border: rgba(10,10,10,0.12);
-    --card-bg: #fffdf8;
-    --purple: #3d2f6e;
-    --red-accent: #c0392b;
-  }
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-  html { scroll-behavior: smooth; }
-  body {
-    font-family: 'DM Sans', sans-serif;
-    background: var(--cream);
-    color: var(--ink);
-    overflow-x: hidden;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>GhostDraft — Turn voice notes into LinkedIn posts</title>
+    <meta
+      name="description"
+      content="Talk or type for two minutes. GhostDraft turns your raw thoughts into three LinkedIn post drafts written in your own voice."
+    />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta property="og:title" content="GhostDraft — Turn voice notes into LinkedIn posts" />
+    <meta
+      property="og:description"
+      content="Talk or type for two minutes. Get three LinkedIn post drafts in your own voice."
+    />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
 
-  /* ─── NOISE TEXTURE OVERLAY ─── */
-  body::before {
-    content: '';
-    position: fixed; inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    pointer-events: none; z-index: 9999; opacity: 0.4;
-  }
+    <!-- ───────────────────────── Header ───────────────────────── -->
+    <header class="site-header" id="siteHeader">
+      <div class="site-header__inner">
+        <a href="#/" class="logo" aria-label="GhostDraft home">Ghost<span>Draft</span></a>
 
-  /* ─── NAV ─── */
-  nav {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 1.25rem 4rem;
-    background: rgba(247,243,236,0.85);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid var(--border);
-  }
-  .nav-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.4rem; font-weight: 700;
-    color: var(--ink); text-decoration: none;
-    letter-spacing: -0.02em;
-    cursor: pointer;
-  }
-  .nav-logo span { color: var(--gold); }
-  .nav-links { display: flex; gap: 2.5rem; align-items: center; }
-  .nav-links a {
-    font-size: 0.85rem; font-weight: 400; letter-spacing: 0.03em;
-    color: var(--muted); text-decoration: none; text-transform: uppercase;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--ink); }
-  .nav-cta {
-    background: var(--ink) !important;
-    color: var(--cream) !important;
-    padding: 0.55rem 1.4rem;
-    border-radius: 2px;
-    font-size: 0.8rem !important;
-    font-weight: 500 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.08em !important;
-    transition: background 0.2s, transform 0.1s !important;
-    cursor: pointer;
-    border: none;
-  }
-  .nav-cta:hover { background: var(--gold) !important; color: var(--ink) !important; transform: translateY(-1px); }
+        <nav class="site-nav site-nav--landing" aria-label="Page sections">
+          <a href="#how">How it works</a>
+          <a href="#features">Features</a>
+          <a href="#faq">FAQ</a>
+        </nav>
 
-  /* ─── HERO ─── */
-  .hero {
-    min-height: 100vh;
-    display: grid; grid-template-columns: 1fr 1fr;
-    padding-top: 90px;
-    overflow: hidden;
-  }
-  .hero-left {
-    display: flex; flex-direction: column; justify-content: center;
-    padding: 5rem 4rem 5rem 4rem;
-    position: relative;
-  }
-  .hero-eyebrow {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-family: 'DM Mono', monospace;
-    font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--gold-dim); margin-bottom: 1.75rem;
-  }
-  .hero-eyebrow::before {
-    content: ''; width: 28px; height: 1px; background: var(--gold);
-  }
-  .hero-h1 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(3rem, 5vw, 5rem);
-    font-weight: 900; line-height: 1.05;
-    letter-spacing: -0.03em;
-    margin-bottom: 1.5rem;
-  }
-  .hero-h1 em {
-    font-style: italic; color: var(--gold);
-    display: block;
-  }
-  .hero-sub {
-    font-size: 1.05rem; line-height: 1.75;
-    color: var(--muted); max-width: 460px;
-    margin-bottom: 2.5rem; font-weight: 300;
-  }
-  .hero-actions { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
-  .btn-primary {
-    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
-    background: var(--ink); color: var(--cream);
-    padding: 1rem 2rem; border-radius: 2px;
-    font-size: 0.85rem; font-weight: 500;
-    text-decoration: none; letter-spacing: 0.05em; text-transform: uppercase;
-    border: 2px solid var(--ink);
-    transition: all 0.25s; cursor: pointer;
-  }
-  .btn-primary:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); transform: translateY(-2px); }
-  .btn-ghost {
-    display: inline-flex; align-items: center; gap: 8px;
-    font-size: 0.85rem; color: var(--muted); text-decoration: none;
-    letter-spacing: 0.03em; background: transparent; border: none;
-    transition: color 0.2s; cursor: pointer;
-  }
-  .btn-ghost:hover { color: var(--ink); }
-  .btn-ghost svg { transition: transform 0.2s; }
-  .btn-ghost:hover svg { transform: translateX(3px); }
-  .hero-social-proof {
-    margin-top: 3rem; display: flex; align-items: center; gap: 1rem;
-  }
-  .avatars { display: flex; }
-  .avatars span {
-    width: 36px; height: 36px; border-radius: 50%;
-    border: 2px solid var(--cream);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem; font-weight: 500; margin-left: -8px;
-    background: var(--purple); color: #d4c9f0;
-  }
-  .avatars span:first-child { margin-left: 0; background: #1a4a3a; color: #9fe1cb; }
-  .avatars span:nth-child(2) { background: #4a1a2a; color: #f4c0d1; }
-  .social-text { font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
-  .social-text strong { color: var(--ink); }
+        <nav class="site-nav site-nav--app" aria-label="App">
+          <a href="#/studio" data-route-link="studio">Studio</a>
+          <a href="#/profile" data-route-link="profile">Voice profile</a>
+          <a href="#/library" data-route-link="library"
+            >Library <span class="count-badge" id="libraryCount" hidden></span
+          ></a>
+        </nav>
 
-  .hero-right {
-    position: relative; overflow: hidden;
-    background: var(--ink);
-    display: flex; align-items: center; justify-content: center;
-  }
-  .hero-right::after {
-    content: '';
-    position: absolute; inset: 0;
-    background: radial-gradient(ellipse at 30% 50%, rgba(201,168,76,0.18) 0%, transparent 70%);
-  }
-  .hero-right-inner {
-    position: relative; z-index: 2;
-    width: 100%; padding: 3rem;
-  }
-  .demo-card {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 4px; padding: 1.5rem;
-    margin-bottom: 1rem;
-  }
-  .demo-label {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.65rem; letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--gold); margin-bottom: 0.75rem;
-  }
-  .demo-voice-bar {
-    display: flex; gap: 3px; align-items: flex-end; height: 40px; margin-bottom: 0.75rem;
-  }
-  .demo-voice-bar span {
-    width: 4px; border-radius: 2px;
-    background: var(--gold);
-    animation: voice-pulse 1.2s ease-in-out infinite;
-  }
-  .demo-voice-bar span:nth-child(1) { height: 60%; animation-delay: 0s; }
-  .demo-voice-bar span:nth-child(2) { height: 90%; animation-delay: 0.1s; }
-  .demo-voice-bar span:nth-child(3) { height: 40%; animation-delay: 0.2s; }
-  .demo-voice-bar span:nth-child(4) { height: 75%; animation-delay: 0.3s; }
-  .demo-voice-bar span:nth-child(5) { height: 55%; animation-delay: 0.4s; }
-  .demo-voice-bar span:nth-child(6) { height: 85%; animation-delay: 0.5s; }
-  .demo-voice-bar span:nth-child(7) { height: 45%; animation-delay: 0.6s; }
-  .demo-voice-bar span:nth-child(8) { height: 70%; animation-delay: 0.7s; }
-  .demo-voice-bar span:nth-child(9) { height: 30%; animation-delay: 0.8s; }
-  .demo-voice-bar span:nth-child(10) { height: 65%; animation-delay: 0.9s; }
-  @keyframes voice-pulse { 0%,100% { opacity: 0.4; transform: scaleY(0.6); } 50% { opacity: 1; transform: scaleY(1); } }
-  .demo-transcript { font-size: 0.8rem; color: rgba(255,255,255,0.5); line-height: 1.6; font-weight: 300; font-style: italic; }
-  .demo-arrow {
-    display: flex; align-items: center; gap: 0.5rem;
-    justify-content: center; color: var(--gold);
-    font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
-    font-family: 'DM Mono', monospace; margin: 1rem 0;
-    animation: fade-in-up 1s ease 0.5s both;
-  }
-  .demo-post {
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(201,168,76,0.3);
-    border-radius: 4px; padding: 1.25rem;
-    animation: fade-in-up 1s ease 0.8s both;
-  }
-  .demo-post-header { display: flex; align-items: center; gap: 10px; margin-bottom: 0.75rem; }
-  .demo-avatar {
-    width: 32px; height: 32px; border-radius: 50%;
-    background: var(--gold); display: flex; align-items: center; justify-content: center;
-    font-size: 0.7rem; font-weight: 700; color: var(--ink);
-  }
-  .demo-post-name { font-size: 0.8rem; font-weight: 500; color: rgba(255,255,255,0.9); }
-  .demo-post-title { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
-  .demo-post-body { font-size: 0.82rem; line-height: 1.65; color: rgba(255,255,255,0.75); }
-  .demo-post-body strong { color: rgba(255,255,255,0.95); }
-  .demo-badge {
-    display: inline-flex; align-items: center; gap: 5px;
-    background: rgba(201,168,76,0.15); border: 1px solid rgba(201,168,76,0.3);
-    color: var(--gold-light); font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase;
-    padding: 3px 8px; border-radius: 2px; margin-top: 0.75rem;
-    font-family: 'DM Mono', monospace;
-  }
-  @keyframes fade-in-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+        <a href="#/studio" class="btn btn--dark btn--sm site-header__cta">Start drafting</a>
+        <a href="#/" class="btn btn--ghost btn--sm site-header__back">About GhostDraft</a>
+      </div>
+    </header>
 
-  /* ─── MARQUEE ─── */
-  .marquee-section {
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 1rem 0; overflow: hidden;
-    background: var(--ink);
-  }
-  .marquee-track {
-    display: flex; gap: 3rem;
-    animation: scroll-left 25s linear infinite;
-    white-space: nowrap;
-  }
-  .marquee-item {
-    font-family: 'Playfair Display', serif;
-    font-size: 0.9rem; font-style: italic;
-    color: rgba(255,255,255,0.35); letter-spacing: 0.02em;
-    flex-shrink: 0;
-  }
-  .marquee-item span { color: var(--gold); margin: 0 1rem; }
-  @keyframes scroll-left { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-  /* ─── SECTION WRAPPER ─── */
-  .section { padding: 7rem 4rem; }
-  .section-header { margin-bottom: 4rem; }
-  .section-tag {
-    font-family: 'DM Mono', monospace;
-    font-size: 0.7rem; letter-spacing: 0.18em; text-transform: uppercase;
-    color: var(--gold-dim); margin-bottom: 1rem;
-    display: flex; align-items: center; gap: 8px;
-  }
-  .section-tag::before { content: ''; width: 20px; height: 1px; background: var(--gold); }
-  .section-h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2.2rem, 4vw, 3.5rem);
-    font-weight: 700; line-height: 1.15; letter-spacing: -0.025em;
-  }
-  .section-h2 em { font-style: italic; color: var(--gold); }
-
-  /* ─── HOW IT WORKS ─── */
-  .how-grid {
-    display: grid; grid-template-columns: 1fr 1fr 1fr;
-    gap: 0;
-  }
-  .how-step {
-    padding: 3rem 2.5rem;
-    border-right: 1px solid var(--border);
-    position: relative;
-    transition: background 0.3s;
-  }
-  .how-step:last-child { border-right: none; }
-  .how-step:hover { background: rgba(201,168,76,0.04); }
-  .how-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 4rem; font-weight: 900; line-height: 1;
-    color: rgba(201,168,76,0.18); margin-bottom: 1.5rem;
-  }
-  .how-icon {
-    width: 48px; height: 48px; border: 1px solid var(--border);
-    border-radius: 2px; display: flex; align-items: center; justify-content: center;
-    margin-bottom: 1.25rem; color: var(--gold); font-size: 1.2rem;
-  }
-  .how-h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.3rem; font-weight: 700; margin-bottom: 0.75rem;
-  }
-  .how-p { font-size: 0.9rem; line-height: 1.75; color: var(--muted); font-weight: 300; }
-
-  /* ─── FEATURES ─── */
-  .features-section { background: var(--ink); }
-  .features-grid {
-    display: grid; grid-template-columns: 1fr 1fr;
-    gap: 1px; background: rgba(255,255,255,0.08);
-    border: 1px solid rgba(255,255,255,0.08);
-  }
-  .feature-item {
-    background: var(--ink); padding: 2.5rem;
-    transition: background 0.3s;
-  }
-  .feature-item:hover { background: #111; }
-  .feature-icon {
-    width: 44px; height: 44px;
-    border: 1px solid rgba(201,168,76,0.3);
-    border-radius: 2px; display: flex; align-items: center; justify-content: center;
-    color: var(--gold); font-size: 1.1rem; margin-bottom: 1.25rem;
-  }
-  .feature-h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.2rem; color: rgba(255,255,255,0.95);
-    font-weight: 700; margin-bottom: 0.6rem;
-  }
-  .feature-p { font-size: 0.88rem; line-height: 1.7; color: rgba(255,255,255,0.4); font-weight: 300; }
-  .features-section .section-h2 { color: rgba(255,255,255,0.95); }
-  .features-section .section-tag { color: rgba(201,168,76,0.7); }
-  .features-section .section-tag::before { background: rgba(201,168,76,0.5); }
-
-  /* ─── SOCIAL PROOF / TESTIMONIALS ─── */
-  .testimonials-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
-  }
-  .testimonial-card, .app-card {
-    background: var(--card-bg);
-    border: 1px solid var(--border);
-    border-radius: 2px; padding: 2rem;
-    position: relative; overflow: hidden;
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-  .testimonial-card:hover, .app-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); }
-  .testimonial-card::before {
-    content: '\201C';
-    font-family: 'Playfair Display', serif;
-    font-size: 6rem; font-weight: 900;
-    color: rgba(201,168,76,0.12);
-    position: absolute; top: -1rem; left: 1rem; line-height: 1;
-  }
-  .testimonial-stars { color: var(--gold); font-size: 0.75rem; letter-spacing: 2px; margin-bottom: 0.75rem; }
-  .testimonial-text { font-size: 0.9rem; line-height: 1.75; color: var(--ink); margin-bottom: 1.5rem; font-weight: 300; }
-  .testimonial-author { display: flex; align-items: center; gap: 10px; }
-  .t-avatar {
-    width: 38px; height: 38px; border-radius: 50%;
-    font-size: 0.72rem; font-weight: 600;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .t-name { font-size: 0.85rem; font-weight: 500; }
-  .t-role { font-size: 0.75rem; color: var(--muted); }
-  .result-badge {
-    display: inline-block; margin-top: 0.75rem;
-    background: rgba(201,168,76,0.1); border: 1px solid rgba(201,168,76,0.25);
-    color: var(--gold-dim); font-size: 0.72rem; letter-spacing: 0.08em;
-    text-transform: uppercase; padding: 3px 10px; border-radius: 1px;
-    font-family: 'DM Mono', monospace;
-  }
-
-  /* ─── STATS ─── */
-  .stats-section {
-    background: var(--ink); border-top: 1px solid rgba(255,255,255,0.06);
-  }
-  .stats-grid {
-    display: grid; grid-template-columns: repeat(4, 1fr);
-    gap: 0; border: 1px solid rgba(255,255,255,0.08);
-  }
-  .stat-item {
-    padding: 3rem 2rem; text-align: center;
-    border-right: 1px solid rgba(255,255,255,0.08);
-  }
-  .stat-item:last-child { border-right: none; }
-  .stat-num {
-    font-family: 'Playfair Display', serif;
-    font-size: 3.5rem; font-weight: 900;
-    color: var(--gold); line-height: 1; margin-bottom: 0.5rem;
-  }
-  .stat-label { font-size: 0.8rem; color: rgba(255,255,255,0.4); letter-spacing: 0.05em; text-transform: uppercase; font-family: 'DM Mono', monospace; }
-
-  /* ─── PRICING ─── */
-  .pricing-grid {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem;
-  }
-  .pricing-card {
-    border: 1px solid var(--border);
-    border-radius: 2px; padding: 2.5rem;
-    background: var(--card-bg);
-    position: relative; overflow: hidden;
-    transition: transform 0.3s;
-  }
-  .pricing-card:hover { transform: translateY(-4px); }
-  .pricing-card.featured {
-    background: var(--ink); border-color: var(--gold);
-    border-width: 2px;
-  }
-  .pricing-badge {
-    display: inline-block; background: var(--gold); color: var(--ink);
-    font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;
-    padding: 3px 10px; border-radius: 1px; margin-bottom: 1.25rem;
-    font-family: 'DM Mono', monospace;
-  }
-  .pricing-plan { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-family: 'DM Mono', monospace; margin-bottom: 0.5rem; }
-  .pricing-card.featured .pricing-plan { color: rgba(255,255,255,0.4); }
-  .pricing-price {
-    font-family: 'Playfair Display', serif;
-    font-size: 3rem; font-weight: 900; line-height: 1;
-    margin-bottom: 0.25rem;
-  }
-  .pricing-card.featured .pricing-price { color: rgba(255,255,255,0.95); }
-  .pricing-per { font-size: 0.8rem; color: var(--muted); margin-bottom: 1.5rem; }
-  .pricing-card.featured .pricing-per { color: rgba(255,255,255,0.4); }
-  .pricing-desc { font-size: 0.88rem; line-height: 1.65; color: var(--muted); margin-bottom: 2rem; font-weight: 300; }
-  .pricing-card.featured .pricing-desc { color: rgba(255,255,255,0.5); }
-  .pricing-features { list-style: none; margin-bottom: 2rem; }
-  .pricing-features li {
-    display: flex; align-items: center; gap: 10px;
-    font-size: 0.85rem; padding: 0.5rem 0;
-    border-bottom: 1px solid var(--border);
-    color: var(--ink);
-  }
-  .pricing-card.featured .pricing-features li { border-color: rgba(255,255,255,0.08); color: rgba(255,255,255,0.8); }
-  .pricing-features li::before { content: '✓'; color: var(--gold); font-weight: 700; flex-shrink: 0; }
-  .pricing-btn {
-    display: block; text-align: center; padding: 0.9rem;
-    border: 1.5px solid var(--ink); border-radius: 2px;
-    font-size: 0.8rem; font-weight: 500; text-decoration: none;
-    letter-spacing: 0.07em; text-transform: uppercase;
-    color: var(--ink); background: transparent;
-    transition: all 0.25s; cursor: pointer;
-  }
-  .pricing-btn:hover { background: var(--ink); color: var(--cream); }
-  .pricing-card.featured .pricing-btn {
-    background: var(--gold); color: var(--ink); border-color: var(--gold);
-  }
-  .pricing-card.featured .pricing-btn:hover { background: var(--gold-light); }
-
-  /* ─── FAQ ─── */
-  .faq-list { max-width: 700px; }
-  .faq-item {
-    border-bottom: 1px solid var(--border); padding: 1.5rem 0;
-    cursor: pointer;
-  }
-  .faq-q {
-    display: flex; justify-content: space-between; align-items: center;
-    font-family: 'Playfair Display', serif;
-    font-size: 1.05rem; font-weight: 700;
-    gap: 1rem;
-  }
-  .faq-icon { color: var(--gold); font-size: 1.2rem; flex-shrink: 0; transition: transform 0.3s; }
-  .faq-item.open .faq-icon { transform: rotate(45deg); }
-  .faq-a {
-    font-size: 0.88rem; line-height: 1.75; color: var(--muted);
-    margin-top: 0; max-height: 0; overflow: hidden;
-    transition: max-height 0.4s ease, margin-top 0.4s ease;
-    font-weight: 300;
-  }
-  .faq-item.open .faq-a { max-height: 200px; margin-top: 1rem; }
-
-  /* ─── CTA ─── */
-  .cta-section {
-    background: var(--ink); text-align: center;
-    padding: 8rem 4rem; position: relative; overflow: hidden;
-  }
-  .cta-section::before {
-    content: '';
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    width: 600px; height: 600px; border-radius: 50%;
-    background: radial-gradient(ellipse, rgba(201,168,76,0.12) 0%, transparent 70%);
-    pointer-events: none;
-  }
-  .cta-h2 {
-    font-family: 'Playfair Display', serif;
-    font-size: clamp(2.5rem, 5vw, 4.5rem);
-    font-weight: 900; line-height: 1.1;
-    color: rgba(255,255,255,0.95); margin-bottom: 1.25rem;
-    letter-spacing: -0.03em;
-  }
-  .cta-h2 em { font-style: italic; color: var(--gold); }
-  .cta-sub { font-size: 1rem; color: rgba(255,255,255,0.4); margin-bottom: 2.5rem; font-weight: 300; }
-  .cta-input-row {
-    display: flex; gap: 0; max-width: 460px; margin: 0 auto 1rem;
-    border: 1.5px solid rgba(255,255,255,0.15); border-radius: 2px; overflow: hidden;
-    transition: border-color 0.2s;
-  }
-  .cta-input-row:focus-within { border-color: var(--gold); }
-  .cta-input-row input {
-    flex: 1; background: rgba(255,255,255,0.05); border: none; outline: none;
-    padding: 0.9rem 1.25rem; color: white; font-family: 'DM Sans', sans-serif;
-    font-size: 0.88rem;
-  }
-  .cta-input-row input::placeholder { color: rgba(255,255,255,0.25); }
-  .cta-input-row button {
-    background: var(--gold); color: var(--ink); border: none; outline: none;
-    padding: 0.9rem 1.5rem; font-family: 'DM Sans', sans-serif;
-    font-size: 0.8rem; font-weight: 500; letter-spacing: 0.07em; text-transform: uppercase;
-    cursor: pointer; transition: background 0.2s; white-space: nowrap;
-  }
-  .cta-input-row button:hover { background: var(--gold-light); }
-  .cta-note { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
-
-  /* ─── FOOTER ─── */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 2.5rem 4rem;
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .footer-logo {
-    font-family: 'Playfair Display', serif;
-    font-size: 1.1rem; font-weight: 700; color: var(--ink);
-  }
-  .footer-logo span { color: var(--gold); }
-  .footer-links { display: flex; gap: 2rem; }
-  .footer-links a { font-size: 0.78rem; color: var(--muted); text-decoration: none; transition: color 0.2s; }
-  .footer-links a:hover { color: var(--ink); }
-  .footer-copy { font-size: 0.75rem; color: var(--muted); }
-
-  /* ─── SCROLL ANIMATIONS ─── */
-  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-  .reveal-delay-1 { transition-delay: 0.1s; }
-  .reveal-delay-2 { transition-delay: 0.2s; }
-  .reveal-delay-3 { transition-delay: 0.3s; }
-
-  /* ─── APP MODULE CSS ─── */
-  #appView {
-      display: none;
-      padding-top: 100px;
-      min-height: 100vh;
-  }
-  .app-section {
-      display: none;
-      max-width: 1000px;
-      margin: 0 auto;
-      padding: 3rem 1.5rem 5rem 1.5rem;
-      animation: fade-in-up 0.5s ease both;
-  }
-  .app-section.active {
-      display: block;
-  }
-  .app-nav-link.active {
-      color: var(--ink);
-      font-weight: 500;
-  }
-  .app-nav-link.active::after {
-      content: ''; display: block; height: 2px; background: var(--gold); margin-top: 4px;
-  }
-  
-  /* App Custom Mic */
-  .app-mic-btn {
-      width: 130px; height: 130px;
-      border-radius: 50%;
-      background: var(--ink); color: var(--cream);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 3rem; cursor: pointer;
-      border: none; outline: none;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      transition: all 0.3s;
-      position: relative; z-index: 2;
-      margin: 0 auto 2rem auto;
-  }
-  .app-mic-btn:hover {
-      background: var(--gold);
-      color: var(--ink);
-      transform: translateY(-4px);
-  }
-  .app-mic-btn.recording {
-      background: var(--red-accent);
-      animation: mic-pulse 1.5s infinite;
-      color: white;
-  }
-  @keyframes mic-pulse {
-      0% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0.4); }
-      70% { box-shadow: 0 0 0 25px rgba(192, 57, 43, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(192, 57, 43, 0); }
-  }
-
-  .transcript-area {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 2.5rem;
-      min-height: 250px;
-      margin-top: 2rem;
-      font-size: 1.15rem;
-      line-height: 1.8;
-      box-shadow: inset 0 2px 20px rgba(0,0,0,0.02);
-  }
-  .placeholder-text { color: var(--muted); font-style: italic; opacity: 0.7; }
-
-  /* App Typography Forms */
-  .app-textarea {
-      width: 100%;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 4px;
-      padding: 1.5rem;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 1.05rem;
-      color: var(--ink);
-      min-height: 300px;
-      resize: vertical;
-      transition: border 0.3s;
-      box-shadow: inset 0 2px 10px rgba(0,0,0,0.01);
-  }
-  .app-textarea:focus { outline: none; border-color: var(--gold); }
-  
-  /* App Grid */
-  .results-grid {
-      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;
-      margin-top: 2.5rem;
-  }
-
-  /* App Loaders */
-  .app-loader {
-      display: none;
-      text-align: center;
-      padding: 4rem 0;
-  }
-  .app-loader.active { display: block; }
-  .sk-wave {
-      display: flex; gap: 4px; justify-content: center; height: 30px; margin-bottom: 2rem;
-  }
-  .sk-wave span {
-      width: 4px; height: 100%; background: var(--gold);
-      animation: sk-wave 1.2s ease-in-out infinite;
-  }
-  .sk-wave span:nth-child(2) { animation-delay: -1.1s; }
-  .sk-wave span:nth-child(3) { animation-delay: -1.0s; }
-  .sk-wave span:nth-child(4) { animation-delay: -0.9s; }
-  .sk-wave span:nth-child(5) { animation-delay: -0.8s; }
-  @keyframes sk-wave { 0%, 40%, 100% { transform: scaleY(0.4); } 20% { transform: scaleY(1); } }
-
-  /* Toasts */
-  #toastBox {
-      position: fixed;
-      bottom: 2rem;
-      right: 2rem;
-      display: flex; flex-direction: column; gap: 1rem;
-      z-index: 10000;
-  }
-  .toast {
-      background: var(--ink); color: var(--cream);
-      padding: 1rem 1.5rem; border-radius: 4px;
-      font-size: 0.9rem; font-weight: 400;
-      box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-      border-left: 4px solid var(--gold);
-      transform: translateX(120%);
-      transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      display: flex; align-items: center; gap: 12px;
-  }
-  .toast.toast-error { border-left-color: var(--red-accent); }
-  .toast.toast-success { border-left-color: #27ae60; }
-  .toast.show { transform: translateX(0); }
-
-  /* ─── RESPONSIVE ─── */
-  @media (max-width: 900px) {
-    nav { padding: 1rem 1.5rem; }
-    .nav-links { display: none; }
-    .hero { grid-template-columns: 1fr; }
-    .hero-right { min-height: 60vw; }
-    .hero-left { padding: 3rem 1.5rem; }
-    .section { padding: 4rem 1.5rem; }
-    .how-grid, .features-grid, .testimonials-grid, .pricing-grid { grid-template-columns: 1fr; }
-    .stats-grid { grid-template-columns: 1fr 1fr; }
-    .features-grid { gap: 0; }
-    footer { flex-direction: column; gap: 1rem; text-align: center; }
-    .footer-links { flex-wrap: wrap; justify-content: center; }
-  }
-</style>
-</head>
-<body>
-
-<!-- ==============================================
-     LANDING VIEW (Marketing Page)
-=============================================== -->
-<div id="landingView">
-    <!-- NAV -->
-    <nav>
-    <a href="#" class="nav-logo">Ghost<span>Draft</span></a>
-    <div class="nav-links">
-        <a href="#how">How it works</a>
-        <a href="#features">Features</a>
-        <a href="#pricing">Pricing</a>
-        <a href="#faq">FAQ</a>
-        <button class="nav-cta" onclick="showApp()">Launch App</button>
-    </div>
-    </nav>
-
-    <!-- HERO -->
-    <section class="hero">
-    <div class="hero-left">
-        <div class="hero-eyebrow">AI-Powered LinkedIn Growth</div>
-        <h1 class="hero-h1">
-        You have ideas.<br/>
-        <em>Stop letting a blank<br/>page kill your pipeline.</em>
-        </h1>
-        <p class="hero-sub">Talk for 2 minutes. Get 3 LinkedIn posts that sound exactly like you — ready to publish. Built for B2B founders who know LinkedIn drives revenue but never have the time.</p>
-        <div class="hero-actions">
-        <button class="btn-primary" onclick="showApp()">
-            Enter App Dashboard
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </button>
-        </div>
-        <div class="hero-social-proof">
-        <div class="avatars">
-            <span>AK</span><span>MR</span><span>SJ</span><span>TL</span>
-        </div>
-        <div class="social-text"><strong>240+ founders</strong> already growing<br/>their pipeline with GhostDraft</div>
-        </div>
-    </div>
-
-    <div class="hero-right">
-        <div class="hero-right-inner">
-        <div class="demo-card">
-            <div class="demo-label">● Recording voice note — 1:47</div>
-            <div class="demo-voice-bar">
-            <span></span><span></span><span></span><span></span><span></span>
-            <span></span><span></span><span></span><span></span><span></span>
+    <main id="main" tabindex="-1">
+      <!-- ═════════════════════ LANDING ═════════════════════ -->
+      <div id="landingView" class="view">
+        <section class="hero">
+          <div class="hero__copy">
+            <p class="eyebrow">LinkedIn ghostwriting for busy founders</p>
+            <h1 class="hero__title">
+              You have ideas.
+              <em>Stop letting a blank page kill your pipeline.</em>
+            </h1>
+            <p class="hero__lede">
+              Talk (or type) for two minutes about something you learned, a result you got or an
+              opinion you hold. GhostDraft turns that raw brain dump into
+              <strong>three LinkedIn post drafts written in your own voice</strong> — ready to edit,
+              copy and publish.
+            </p>
+            <div class="hero__actions">
+              <a href="#/studio" class="btn btn--dark btn--lg">
+                Start drafting
+                <svg
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M5 12h14M12 5l7 7-7 7" />
+                </svg>
+              </a>
+              <a href="#how" class="btn btn--link">See how it works</a>
             </div>
-            <div class="demo-transcript">"...so basically we closed this deal because the founder had been consistently posting about the exact problem we solve, and they'd seen three of my posts about it before we even got on a call..."</div>
-        </div>
-        <div class="demo-arrow">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
-            GhostDraft is writing your posts
-        </div>
-        <div class="demo-post">
-            <div class="demo-post-header">
-            <div class="demo-avatar">AK</div>
-            <div>
-                <div class="demo-post-name">Alex Kim</div>
-                <div class="demo-post-title">Founder & CEO · SaaStr</div>
-            </div>
-            </div>
-            <div class="demo-post-body">
-            <strong>We closed a $24k deal last month from a cold prospect.</strong><br/><br/>
-            They'd never heard of us. But they'd read 3 of my posts about the exact problem they were trying to solve.<br/><br/>
-            By the time we got on a call, the sale was 80% done.<br/><br/>
-            Your LinkedIn isn't a vanity metric. It's your longest sales call that's always running.
-            </div>
-            <div class="demo-badge">✓ Sounds exactly like you · 847 impressions</div>
-        </div>
-        </div>
-    </div>
-    </section>
+            <ul class="hero__facts" aria-label="Key facts">
+              <li>No account needed</li>
+              <li>Drafts stay in your browser</li>
+              <li>Powered by Google Gemini</li>
+            </ul>
+          </div>
 
-    <!-- MARQUEE -->
-    <div class="marquee-section">
-    <div class="marquee-track">
-        <div class="marquee-item">Voice-first content creation <span>◆</span></div>
-        <div class="marquee-item">Personal style cloning <span>◆</span></div>
-        <div class="marquee-item">3 posts in under 2 minutes <span>◆</span></div>
-        <div class="marquee-item">Built for B2B founders <span>◆</span></div>
-        <div class="marquee-item">LinkedIn pipeline on autopilot <span>◆</span></div>
-        <div class="marquee-item">GPT-4o powered <span>◆</span></div>
-        <div class="marquee-item">Voice-first content creation <span>◆</span></div>
-        <div class="marquee-item">Personal style cloning <span>◆</span></div>
-        <div class="marquee-item">3 posts in under 2 minutes <span>◆</span></div>
-        <div class="marquee-item">Built for B2B founders <span>◆</span></div>
-        <div class="marquee-item">LinkedIn pipeline on autopilot <span>◆</span></div>
-        <div class="marquee-item">GPT-4o powered <span>◆</span></div>
-    </div>
-    </div>
-
-    <!-- HOW IT WORKS -->
-    <section class="section" id="how">
-    <div class="section-header reveal">
-        <div class="section-tag">The process</div>
-        <h2 class="section-h2">From brain dump to<br/><em>published post</em> in minutes.</h2>
-    </div>
-    <div class="how-grid">
-        <div class="how-step reveal">
-        <div class="how-num">01</div>
-        <div class="how-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-        </div>
-        <h3 class="how-h3">Record a voice note</h3>
-        <p class="how-p">Open the app, hit record, and just talk for 2 minutes. Ramble about a lesson you learned, a result you got, an opinion you have. No structure needed — that's our job.</p>
-        </div>
-        <div class="how-step reveal reveal-delay-1">
-        <div class="how-num">02</div>
-        <div class="how-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-        </div>
-        <h3 class="how-h3">AI extracts the gold</h3>
-        <p class="how-p">GhostDraft transcribes your audio, identifies the core insight, and rewrites it in your exact tone — using your personal style profile built from your past posts.</p>
-        </div>
-        <div class="how-step reveal reveal-delay-2">
-        <div class="how-num">03</div>
-        <div class="how-icon">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
-        </div>
-        <h3 class="how-h3">Pick, edit, publish</h3>
-        <p class="how-p">You get 3 distinct drafts — different hooks, different angles, same voice. Pick your favourite, tweak if you want, copy to LinkedIn. Done in under 5 minutes total.</p>
-        </div>
-    </div>
-    </section>
-
-    <!-- STATS -->
-    <div class="stats-section section">
-    <div class="stats-grid">
-        <div class="stat-item reveal">
-        <div class="stat-num">2 min</div>
-        <div class="stat-label">Average input time</div>
-        </div>
-        <div class="stat-item reveal reveal-delay-1">
-        <div class="stat-num">3×</div>
-        <div class="stat-label">More posts per week</div>
-        </div>
-        <div class="stat-item reveal reveal-delay-2">
-        <div class="stat-num">$0</div>
-        <div class="stat-label">Ads needed for pipeline</div>
-        </div>
-        <div class="stat-item reveal reveal-delay-3">
-        <div class="stat-num">240+</div>
-        <div class="stat-label">Founders on platform</div>
-        </div>
-    </div>
-    </div>
-
-    <!-- FEATURES -->
-    <section class="section features-section" id="features">
-    <div class="section-header reveal">
-        <div class="section-tag">What's inside</div>
-        <h2 class="section-h2">Everything you need.<br/><em>Nothing you don't.</em></h2>
-    </div>
-    <div class="features-grid">
-        <div class="feature-item reveal">
-        <div class="feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>
-        </div>
-        <h3 class="feature-h3">Voice-first input</h3>
-        <p class="feature-p">Record a voice note from anywhere — desktop, mobile, or even a WhatsApp message forwarded to the app. No typing required.</p>
-        </div>
-        <div class="feature-item reveal reveal-delay-1">
-        <div class="feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-        </div>
-        <h3 class="feature-h3">Personal style cloning</h3>
-        <p class="feature-p">Paste 5 of your past posts. GhostDraft builds a writing fingerprint — your cadence, vocabulary, typical hooks, post length, even your emoji usage (or lack of it).</p>
-        </div>
-        <div class="feature-item reveal reveal-delay-2">
-        <div class="feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
-        </div>
-        <h3 class="feature-h3">3 angles per session</h3>
-        <p class="feature-p">Every recording generates 3 distinct drafts — a story-led version, a contrarian take, and a direct insight format. Different hooks, same authentic voice.</p>
-        </div>
-        <div class="feature-item reveal reveal-delay-3">
-        <div class="feature-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
-        </div>
-        <h3 class="feature-h3">Post analytics</h3>
-        <p class="feature-p">See which of your drafted posts performed best and why. GhostDraft learns from your top posts over time to keep improving the output quality.</p>
-        </div>
-    </div>
-    </section>
-
-    <!-- TESTIMONIALS -->
-    <section class="section" id="social">
-    <div class="section-header reveal">
-        <div class="section-tag">Founder stories</div>
-        <h2 class="section-h2">Real pipeline.<br/><em>Real results.</em></h2>
-    </div>
-    <div class="testimonials-grid">
-        <div class="testimonial-card reveal">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">I went from posting once a month out of guilt to posting 3 times a week consistently. The posts sound more like me than the ones I used to agonise over for 2 hours.</p>
-        <div class="testimonial-author">
-            <div class="t-avatar" style="background:#1a4a3a;color:#9fe1cb;">SR</div>
-            <div>
-            <div class="t-name">Sanjay Rao</div>
-            <div class="t-role">Founder, DevFlow SaaS</div>
-            </div>
-        </div>
-        <div class="result-badge">+3 inbound demos this month</div>
-        </div>
-        <div class="testimonial-card reveal reveal-delay-1">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">Closed a $18k deal with someone who DMed me after reading one of my posts. They said they'd been following me for two months. Before GhostDraft, I barely posted.</p>
-        <div class="testimonial-author">
-            <div class="t-avatar" style="background:#3d2f6e;color:#d4c9f0;">MP</div>
-            <div>
-            <div class="t-name">Maya Patel</div>
-            <div class="t-role">CEO, Patel Consulting</div>
-            </div>
-        </div>
-        <div class="result-badge">$18k deal from LinkedIn</div>
-        </div>
-        <div class="testimonial-card reveal reveal-delay-2">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-text">My content used to sound like every other founder. Now people DM me saying my posts are the most authentic thing in their feed. That distinction is priceless for B2B trust.</p>
-        <div class="testimonial-author">
-            <div class="t-avatar" style="background:#4a1a2a;color:#f4c0d1;">TL</div>
-            <div>
-            <div class="t-name">Tom Liang</div>
-            <div class="t-role">Co-founder, Trello for Dev Teams</div>
-            </div>
-        </div>
-        <div class="result-badge">2× follower growth in 60 days</div>
-        </div>
-    </div>
-    </section>
-
-    <!-- PRICING -->
-    <section class="section" id="pricing" style="background: #f2ede4;">
-    <div class="section-header reveal">
-        <div class="section-tag">Pricing</div>
-        <h2 class="section-h2">One good lead pays for<br/><em>a year of GhostDraft.</em></h2>
-    </div>
-    <div class="pricing-grid">
-        <div class="pricing-card reveal">
-        <div class="pricing-plan">Starter</div>
-        <div class="pricing-price">$49</div>
-        <div class="pricing-per">per month</div>
-        <div class="pricing-desc">Perfect for founders just starting to build their LinkedIn presence.</div>
-        <ul class="pricing-features">
-            <li>8 post drafts per month</li>
-            <li>Voice note input</li>
-            <li>1 writing style profile</li>
-            <li>Copy-to-clipboard export</li>
-        </ul>
-        <button class="pricing-btn" style="width:100%;" onclick="showApp()">Get started</button>
-        </div>
-        <div class="pricing-card featured reveal reveal-delay-1">
-        <div class="pricing-badge">Most popular</div>
-        <div class="pricing-plan">Pro</div>
-        <div class="pricing-price" style="color:var(--gold);">$97</div>
-        <div class="pricing-per">per month</div>
-        <div class="pricing-desc">For founders serious about using LinkedIn as a revenue channel.</div>
-        <ul class="pricing-features">
-            <li>Unlimited post drafts</li>
-            <li>Voice + text input</li>
-            <li>Advanced style learning</li>
-            <li>Post performance analytics</li>
-            <li>LinkedIn scheduling</li>
-            <li>Priority support</li>
-        </ul>
-        <button class="pricing-btn" style="width:100%;" onclick="showApp()">Start free trial</button>
-        </div>
-        <div class="pricing-card reveal reveal-delay-2">
-        <div class="pricing-plan">Agency</div>
-        <div class="pricing-price">$297</div>
-        <div class="pricing-per">per month</div>
-        <div class="pricing-desc">Manage content for multiple founders or clients under one roof.</div>
-        <ul class="pricing-features">
-            <li>5 client seats</li>
-            <li>White-label output</li>
-            <li>Client approval workflow</li>
-            <li>Bulk scheduling</li>
-            <li>Dedicated account manager</li>
-        </ul>
-        <button class="pricing-btn" style="width:100%;">Talk to us</button>
-        </div>
-    </div>
-    </section>
-
-    <!-- FAQ -->
-    <section class="section" id="faq">
-    <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 5rem; align-items: start;">
-        <div class="reveal">
-        <div class="section-tag">Questions</div>
-        <h2 class="section-h2">Still on the<br/><em>fence?</em></h2>
-        <p style="margin-top:1.25rem;font-size:0.9rem;line-height:1.75;color:var(--muted);font-weight:300;">We've answered the most common questions below. If yours isn't here, email us and we'll reply within 24 hours.</p>
-        </div>
-        <div class="faq-list reveal reveal-delay-1">
-        <div class="faq-item">
-            <div class="faq-q">Will it actually sound like me? <span class="faq-icon">+</span></div>
-            <div class="faq-a">Yes — that's the entire point. GhostDraft builds a writing fingerprint from your past posts that captures your tone, vocabulary, and sentence patterns. The more you use it, the more accurate it gets. Most users say the output is indistinguishable from their own writing by week 3.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">What if I don't have past posts to train on? <span class="faq-icon">+</span></div>
-            <div class="faq-a">No problem. We have onboarding prompts that help you describe your voice, industry, and communication style. We'll create a baseline style profile and refine it as you start publishing.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">How is this different from Taplio or Jasper? <span class="faq-icon">+</span></div>
-            <div class="faq-a">Those tools are template-driven — they generate generic "thought leadership" content. GhostDraft starts from YOUR voice recording and extracts YOUR specific insight. The output is a reflection of you, not a fill-in-the-blank template.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">Is there a free trial? <span class="faq-icon">+</span></div>
-            <div class="faq-a">Yes. Every plan comes with a 14-day free trial, no credit card required. You can generate up to 10 posts during the trial period to see if the output quality meets your standard before paying a cent.</div>
-        </div>
-        <div class="faq-item">
-            <div class="faq-q">Can I cancel anytime? <span class="faq-icon">+</span></div>
-            <div class="faq-a">Absolutely. No contracts, no lock-ins. Cancel from your account dashboard in one click and you won't be charged again. We'd rather earn your subscription every month than trap you in one.</div>
-        </div>
-        </div>
-    </div>
-    </section>
-
-    <!-- CTA -->
-    <section class="cta-section" id="cta">
-    <h2 class="cta-h2 reveal">Your competitors are posting.<br/><em>Are you?</em></h2>
-    <p class="cta-sub reveal">14-day free trial. No credit card required. Cancel anytime.</p>
-    <div class="cta-input-row reveal">
-        <input type="email" placeholder="your@email.com"/>
-        <button type="button" onclick="showApp()">Start free trial →</button>
-    </div>
-    <p class="cta-note reveal">Join 240+ B2B founders already building pipeline with GhostDraft</p>
-    </section>
-
-    <!-- FOOTER -->
-    <footer>
-    <div class="footer-logo">Ghost<span>Draft</span></div>
-    <div class="footer-links">
-        <a href="#">Product</a>
-        <a href="#">Pricing</a>
-        <a href="#">Blog</a>
-        <a href="#">Privacy</a>
-        <a href="#">Terms</a>
-        <a href="#">Contact</a>
-    </div>
-    <div class="footer-copy">© 2025 GhostDraft, Inc.</div>
-    </footer>
-</div>
-
-<!-- ==============================================
-     APP VIEW (The actual Tool inside dashboard)
-=============================================== -->
-<div id="appView">
-    <!-- APP NAV -->
-    <nav style="box-shadow: none;">
-        <a href="#" class="nav-logo" onclick="hideApp()">Ghost<span>Draft</span></a>
-        <div class="nav-links">
-            <a href="#" id="app-link-home" class="app-nav-link active" onclick="app.navigate('home')">Generator</a>
-            <a href="#" id="app-link-profile" class="app-nav-link" onclick="app.navigate('profile')">Style Profile</a>
-            <a href="#" id="app-link-history" class="app-nav-link" onclick="app.navigate('history')">Vault</a>
-            <button class="nav-cta" onclick="hideApp()">Exit App</button>
-        </div>
-    </nav>
-
-    <!-- APP HOME -->
-    <section id="app-home" class="app-section active">
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <div class="section-tag" style="justify-content: center;">Drafting Studio</div>
-            <h2 class="section-h2" style="font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 1rem;">Speak your <em>mind</em>.</h2>
-            <p style="color:var(--muted); font-size: 1.05rem;">We'll take care of the formatting, tone, and powerful hooks.</p>
-        </div>
-
-        <div style="display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; max-width: 800px; margin: 0 auto;">
-            
-            <button class="app-mic-btn" id="micBtn" onclick="app.toggleRecording()">
-                <i class="fa-solid fa-microphone"></i>
-            </button>
-
-            <div style="width: 100%; position:relative;">
-                <div class="transcript-area" id="liveTranscript">
-                    <span class="placeholder-text" id="transcriptPlaceholder">Click the microphone & start recording your thoughts...</span>
+          <div class="hero__demo" aria-label="Illustrative example of GhostDraft output">
+            <div class="demo">
+              <p class="demo__tag">Illustrative example</p>
+              <div class="demo-card">
+                <div class="demo-card__label">
+                  <span class="rec-dot" aria-hidden="true"></span> Your voice note
                 </div>
-                <div style="position:absolute; right:10px; bottom:-25px; font-family: 'DM Mono', monospace; font-size: 0.75rem; color: var(--muted);" id="wordCount">0 words</div>
+                <div class="voice-bars" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span><span></span
+                  ><span></span><span></span><span></span><span></span>
+                </div>
+                <p class="demo-card__transcript">
+                  “…so basically we closed this deal because the founder had been reading my posts
+                  about the exact problem we solve — three of them, before we even got on a call…”
+                </p>
+              </div>
+              <div class="demo__arrow" aria-hidden="true">
+                <svg
+                  width="12"
+                  height="12"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                >
+                  <path d="M12 5v14M5 12l7 7 7-7" />
+                </svg>
+                GhostDraft writes
+              </div>
+              <div class="demo-post">
+                <div class="demo-post__header">
+                  <div class="demo-post__avatar" aria-hidden="true">YO</div>
+                  <div>
+                    <div class="demo-post__name">You</div>
+                    <div class="demo-post__role">Founder</div>
+                  </div>
+                </div>
+                <p class="demo-post__body">
+                  <strong>A prospect we’d never spoken to was already 80% sold.</strong><br /><br />
+                  They’d read three of my posts about the exact problem they were trying to solve.
+                  By the time we got on a call, we weren’t pitching — we were planning.<br /><br />
+                  Your LinkedIn isn’t a vanity metric. It’s the sales call that never stops running.
+                </p>
+                <div class="demo-post__badge">Story-led draft · 1 of 3</div>
+              </div>
             </div>
+          </div>
+        </section>
 
-            <div id="recordingControls" style="display: none; align-items:center; gap: 1rem; margin-top: 2rem;">
-                <button class="btn-ghost" onclick="app.stopRecording(false)"><i class="fa-solid fa-xmark" style="margin-right:6px;"></i> Cancel</button>
-                <button class="btn-primary" onclick="app.stopRecording(true)">
-                    <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:4px;"></i> Ghostwrite Drafts
-                </button>
+        <div class="marquee" aria-hidden="true">
+          <div class="marquee__track">
+            <span>Voice-first drafting</span><span>Your writing style, not a template</span
+            ><span>Three angles per idea</span><span>Speak or type</span
+            ><span>Built for B2B founders</span><span>Powered by Google Gemini</span>
+            <span>Voice-first drafting</span><span>Your writing style, not a template</span
+            ><span>Three angles per idea</span><span>Speak or type</span
+            ><span>Built for B2B founders</span><span>Powered by Google Gemini</span>
+          </div>
+        </div>
+
+        <section class="section problem">
+          <div class="section__header reveal">
+            <p class="section__tag">The problem</p>
+            <h2 class="section__title">
+              LinkedIn drives B2B deals.<br /><em>Writing posts eats your week.</em>
+            </h2>
+          </div>
+          <div class="problem__grid">
+            <p class="reveal">
+              Founders know that posting consistently builds trust with buyers long before a sales
+              call. But turning a half-formed thought into a polished post can take an hour — so it
+              rarely happens.
+            </p>
+            <p class="reveal">
+              Generic AI writers make it faster, but the result sounds like everyone else.
+              GhostDraft starts from <strong>your</strong> words and your past posts, so the drafts
+              keep your ideas, your examples and your tone.
+            </p>
+          </div>
+        </section>
+
+        <section class="section how" id="how">
+          <div class="section__header reveal">
+            <p class="section__tag">How it works</p>
+            <h2 class="section__title">
+              From brain dump to<br /><em>ready-to-post draft</em> in minutes.
+            </h2>
+          </div>
+          <ol class="steps">
+            <li class="step reveal">
+              <span class="step__num">01</span>
+              <span class="step__icon" aria-hidden="true"
+                ><svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8" /></svg
+              ></span>
+              <h3>Say what’s on your mind</h3>
+              <p>
+                Press the microphone and ramble about a lesson, a win or an opinion — or just type.
+                No structure needed. Speech is transcribed by your browser as you talk.
+              </p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">02</span>
+              <span class="step__icon" aria-hidden="true"
+                ><svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" /></svg
+              ></span>
+              <h3>GhostDraft writes in your voice</h3>
+              <p>
+                Your notes — plus a few of your past posts, if you’ve added them — are sent to
+                Google Gemini with instructions to keep your facts and match your style.
+              </p>
+            </li>
+            <li class="step reveal">
+              <span class="step__num">03</span>
+              <span class="step__icon" aria-hidden="true"
+                ><svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z" /></svg
+              ></span>
+              <h3>Pick, polish, publish</h3>
+              <p>
+                You get three drafts with different hooks: a story, a contrarian take and a direct
+                insight. Copy your favourite, tweak it and post it on LinkedIn.
+              </p>
+            </li>
+          </ol>
+        </section>
+
+        <section class="section section--dark features" id="features">
+          <div class="section__header reveal">
+            <p class="section__tag">What’s inside</p>
+            <h2 class="section__title">Everything you need.<br /><em>Nothing you don’t.</em></h2>
+          </div>
+          <div class="features__grid">
+            <article class="feature reveal">
+              <span class="feature__icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z" />
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2" /></svg
+              ></span>
+              <h3>Speak or type</h3>
+              <p>
+                Dictate with your microphone in supported browsers, or type and edit your notes
+                directly. Your unsent notes are kept if you refresh the page.
+              </p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z" /></svg
+              ></span>
+              <h3>Your voice, not a template</h3>
+              <p>
+                Paste a few of your past posts once. Every draft mirrors their tone, sentence
+                length, formatting and emoji habits — or a clean, plain-spoken style if you skip it.
+              </p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <rect x="3" y="3" width="18" height="18" rx="2" />
+                  <path d="M3 9h18M9 21V9" /></svg
+              ></span>
+              <h3>Three angles per idea</h3>
+              <p>
+                Story-led, contrarian and direct-insight versions of the same idea, each with its
+                own hook and closing question, plus a LinkedIn character count.
+              </p>
+            </article>
+            <article class="feature reveal">
+              <span class="feature__icon" aria-hidden="true"
+                ><svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                >
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg
+              ></span>
+              <h3>Private by default</h3>
+              <p>
+                No sign-up. Your voice profile and draft library live in your browser’s storage. The
+                API key stays on the server and is never exposed to the page.
+              </p>
+            </article>
+          </div>
+        </section>
+
+        <section class="section faq" id="faq">
+          <div class="faq__layout">
+            <div class="reveal">
+              <p class="section__tag">Questions</p>
+              <h2 class="section__title">Good to<br /><em>know.</em></h2>
             </div>
-        </div>
-
-        <!-- loader -->
-        <div class="app-loader" id="appLoader">
-            <div class="sk-wave">
-                <span></span><span></span><span></span><span></span><span></span>
+            <div class="faq__list reveal">
+              <details>
+                <summary>Will the drafts actually sound like me?</summary>
+                <p>
+                  That’s the goal. When you add writing samples, the model is told to mirror their
+                  tone, vocabulary, formatting and habits. The drafts start from your own notes, so
+                  the ideas and examples are yours. Always give them a quick read before posting.
+                </p>
+              </details>
+              <details>
+                <summary>Do I need past posts to use it?</summary>
+                <p>
+                  No. The voice profile is optional. Without it, drafts are written in a clear,
+                  plain-spoken first-person style. Adding three to five posts you’re proud of makes
+                  a noticeable difference.
+                </p>
+              </details>
+              <details>
+                <summary>Which browsers support voice input?</summary>
+                <p>
+                  Dictation uses your browser’s built-in speech recognition, available in Chrome,
+                  Edge and Safari. In other browsers you can simply type your notes — everything
+                  else works the same.
+                </p>
+              </details>
+              <details>
+                <summary>Where is my data stored?</summary>
+                <p>
+                  Your notes, voice profile and saved drafts are kept in your browser’s local
+                  storage on this device. When you generate drafts, your notes and samples are sent
+                  to the GhostDraft server, which forwards them to Google Gemini. Nothing is stored
+                  on the server. Note that in Chrome, speech is transcribed by Google’s speech
+                  service.
+                </p>
+              </details>
+              <details>
+                <summary>Will it make things up?</summary>
+                <p>
+                  The model is instructed to only use facts, numbers and names that appear in your
+                  notes. Language models can still make mistakes, so treat every draft as a draft —
+                  check it before you publish.
+                </p>
+              </details>
+              <details>
+                <summary>Does it post to LinkedIn for me?</summary>
+                <p>
+                  No. GhostDraft never touches your LinkedIn account. You copy the draft you like
+                  and paste it into LinkedIn yourself.
+                </p>
+              </details>
             </div>
-            <h3 class="how-h3">Extracting the Insights...</h3>
-            <p class="how-p">Matching your typography and cloning your writing style.</p>
-        </div>
+          </div>
+        </section>
 
-        <!-- results -->
-        <div id="appResults" style="display:none; margin-top: 5rem;">
-            <div class="section-tag" style="justify-content: center; margin-bottom:1rem;">Results</div>
-            <h3 class="section-h2" style="text-align:center; font-size:2rem; margin-bottom:3rem;">Your curated <em>drafts</em>.</h3>
-            <div class="results-grid" id="resultsGrid"></div>
-        </div>
-    </section>
+        <section class="cta">
+          <h2 class="cta__title reveal">Your next post is<br /><em>already in your head.</em></h2>
+          <p class="cta__lede reveal">Two minutes of talking. Three drafts. No account required.</p>
+          <a href="#/studio" class="btn btn--gold btn--lg reveal">Open the studio</a>
+        </section>
+      </div>
 
-    <!-- APP PROFILE -->
-    <section id="app-profile" class="app-section">
-        <div style="text-align: center; margin-bottom: 3rem;">
-            <div class="section-tag" style="justify-content: center;">Knowledge Base</div>
-            <h2 class="section-h2" style="font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 1rem;">Clone your <em>voice</em>.</h2>
-            <p style="color:var(--muted); font-size:1.05rem; max-width:600px; margin: 0 auto;">Paste 3-5 of your best-performing past LinkedIn posts. We'll use this array to build a bespoke writing footprint.</p>
-        </div>
-        <div style="max-width: 800px; margin: 0 auto;">
-            <textarea id="styleInput" class="app-textarea" placeholder="Paste your past posts here...&#10;&#10;--- Post 1 ---&#10;...&#10;&#10;--- Post 2 ---&#10;..."></textarea>
-            <div style="display:flex; justify-content: flex-end; margin-top: 1.5rem;">
-                <button class="btn-primary" onclick="app.saveStyleProfile()">Save Style Footprint</button>
+      <!-- ═════════════════════ STUDIO ═════════════════════ -->
+      <section id="studioView" class="view app-view" aria-labelledby="studioTitle" hidden>
+        <header class="app-view__header">
+          <p class="section__tag">Drafting studio</p>
+          <h1 class="app-view__title" id="studioTitle">Speak your <em>mind</em>.</h1>
+          <ol class="mini-steps" aria-label="How to use the studio">
+            <li><span>1</span> Talk or type your raw thoughts</li>
+            <li><span>2</span> Generate three drafts</li>
+            <li><span>3</span> Copy the one you like</li>
+          </ol>
+        </header>
+
+        <div class="profile-banner" id="profileBanner" role="status"></div>
+
+        <div class="composer">
+          <label class="composer__label" for="notesInput">Your notes</label>
+          <textarea
+            id="notesInput"
+            class="composer__input"
+            rows="9"
+            placeholder="Ramble freely. For example: “This week a customer told us they almost churned because onboarding took three weeks. We cut it to two days by…”&#10;&#10;Ideas: a lesson you learned, a mistake you made, a customer conversation, an opinion you disagree with."
+            aria-describedby="notesMeta"
+          ></textarea>
+          <div class="composer__bar">
+            <div class="composer__voice">
+              <button type="button" class="mic-btn" id="micBtn" aria-pressed="false">
+                <span class="mic-btn__icon" aria-hidden="true"></span>
+                <span class="mic-btn__label">Dictate</span>
+              </button>
+              <span class="composer__status" id="dictationStatus" aria-live="polite"></span>
             </div>
+            <div class="composer__meta" id="notesMeta" aria-live="polite"></div>
+          </div>
+          <div class="composer__actions">
+            <button type="button" class="btn btn--ghost" id="clearNotesBtn">Clear</button>
+            <button type="button" class="btn btn--dark" id="generateBtn">
+              <span aria-hidden="true">✦</span> Write my drafts
+            </button>
+          </div>
         </div>
-    </section>
 
-    <!-- APP HISTORY (Vault) -->
-    <section id="app-history" class="app-section">
-        <div style="text-align: center; margin-bottom: 4rem;">
-            <div class="section-tag" style="justify-content: center;">Archive</div>
-            <h2 class="section-h2" style="font-size: clamp(2.5rem, 5vw, 3.5rem); margin-bottom: 1rem;">The <em>Vault</em>.</h2>
-            <p style="color:var(--muted); font-size:1.05rem;">All your previously drafted assets securely stored locally.</p>
-        </div>
-        <div id="historyContainer" class="results-grid" style="max-width: 1100px; margin: 0 auto;">
-            <!-- History items injection -->
-        </div>
-    </section>
+        <div id="resultsRegion" class="results" aria-live="polite"></div>
+      </section>
 
-</div>
+      <!-- ═════════════════════ VOICE PROFILE ═════════════════════ -->
+      <section id="profileView" class="view app-view" aria-labelledby="profileTitle" hidden>
+        <header class="app-view__header">
+          <p class="section__tag">Voice profile · optional</p>
+          <h1 class="app-view__title" id="profileTitle">Teach it your <em>voice</em>.</h1>
+          <p class="app-view__lede">
+            Paste three to five LinkedIn posts you’ve written and are proud of. GhostDraft uses them
+            as examples of your tone, rhythm and formatting. Separate posts with a line containing
+            <code>---</code>.
+          </p>
+        </header>
 
-<!-- TOAST CONTAINER -->
-<div id="toastBox"></div>
+        <form class="profile-form" id="profileForm" novalidate>
+          <label class="composer__label" for="profileInput">Your writing samples</label>
+          <textarea
+            id="profileInput"
+            class="composer__input composer__input--tall"
+            rows="14"
+            placeholder="Paste your first post here…&#10;&#10;---&#10;&#10;Paste your second post here…"
+            aria-describedby="profileMeta"
+          ></textarea>
+          <div class="composer__bar">
+            <span class="composer__status" id="profileState" aria-live="polite"></span>
+            <span class="composer__meta" id="profileMeta"></span>
+          </div>
+          <div class="composer__actions">
+            <button type="button" class="btn btn--ghost" id="clearProfileBtn">
+              Remove profile
+            </button>
+            <button type="submit" class="btn btn--dark" id="saveProfileBtn">
+              Save voice profile
+            </button>
+          </div>
+        </form>
+      </section>
 
-<script>
-  // ==========================================
-  // CONFIGURATION 
-  // ==========================================
-  const CONFIG = {
-      // --------------------------------------------------------------------------
-      // 🔑 SECRETS - DO NOT COMMIT YOUR ACTUAL API KEY TO GITHUB
-      // Google Gemini API Key
-      // --------------------------------------------------------------------------
-      API_KEY: "AIzaSyBJiYnqUISv--LjChOEN-6HS1TFOfqFjsQ"
-  };
+      <!-- ═════════════════════ LIBRARY ═════════════════════ -->
+      <section id="libraryView" class="view app-view" aria-labelledby="libraryTitle" hidden>
+        <header class="app-view__header app-view__header--row">
+          <div>
+            <p class="section__tag">Library</p>
+            <h1 class="app-view__title" id="libraryTitle">Your <em>drafts</em>.</h1>
+            <p class="app-view__lede">
+              Every draft you generate is saved here, on this device only.
+            </p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="clearLibraryBtn" hidden>
+            Clear library
+          </button>
+        </header>
+        <div id="libraryList" class="library"></div>
+      </section>
+    </main>
 
-  // ==========================================
-  // VIEW NAVIGATION (Landing <-> App)
-  // ==========================================
-  function showApp() {
-      document.getElementById('landingView').style.display = 'none';
-      document.getElementById('appView').style.display = 'block';
-      window.scrollTo(0,0);
-      app.init();
-  }
-  function hideApp() {
-      document.getElementById('appView').style.display = 'none';
-      document.getElementById('landingView').style.display = 'block';
-      window.scrollTo(0,0);
-  }
+    <footer class="site-footer">
+      <a href="#/" class="logo logo--sm">Ghost<span>Draft</span></a>
+      <p class="site-footer__note">
+        Drafts are generated by AI from your notes. Review before posting.
+      </p>
+      <a
+        class="site-footer__link"
+        href="https://github.com/sakshamg251206/GhostDraft"
+        rel="noopener"
+        >Source on GitHub</a
+      >
+    </footer>
 
-  // ==========================================
-  // LANDING PAGE JS (From original layout)
-  // ==========================================
-  const reveals = document.querySelectorAll('.reveal');
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
-  }, { threshold: 0.1 });
-  reveals.forEach(el => io.observe(el));
+    <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 
-  document.querySelectorAll('.faq-item').forEach(item => {
-    item.querySelector('.faq-q').addEventListener('click', () => {
-      const isOpen = item.classList.contains('open');
-      document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('open'));
-      if (!isOpen) item.classList.add('open');
-    });
-  });
-
-  window.addEventListener('scroll', () => {
-    document.querySelectorAll('nav').forEach(nav => {
-        nav.style.boxShadow = window.scrollY > 40 ? '0 2px 30px rgba(0,0,0,0.08)' : 'none';
-    });
-  });
-
-  // ==========================================
-  // APP LOGIC
-  // ==========================================
-  const app = {
-      state: {
-          styleProfile: localStorage.getItem('gd_style_profile') || '',
-          history: JSON.parse(localStorage.getItem('gd_history') || '[]'),
-          isRecording: false,
-          recognition: null,
-          finalTranscript: '',
-          interimTranscript: ''
-      },
-
-      init() {
-          if (!this.state.styleProfile) {
-              this.showToast('Please set up your Style Profile first to capture your voice.', 'info');
-              this.navigate('profile');
-          } else {
-              this.navigate('home');
-          }
-
-          if (this.state.styleProfile) {
-              document.getElementById('styleInput').value = this.state.styleProfile;
-          }
-
-          this.setupSpeechRecognition();
-          this.renderHistory();
-      },
-
-      navigate(page) {
-          document.querySelectorAll('.app-section').forEach(s => s.classList.remove('active'));
-          document.querySelectorAll('.app-nav-link').forEach(l => l.classList.remove('active'));
-          
-          document.getElementById(`app-${page}`).classList.add('active');
-          document.getElementById(`app-link-${page}`).classList.add('active');
-          
-          if (page === 'history') {
-              this.renderHistory();
-          }
-      },
-
-      showToast(message, type = 'info') {
-          const container = document.getElementById('toastBox');
-          const toast = document.createElement('div');
-          toast.className = `toast toast-${type}`;
-          
-          let icon = 'fa-circle-info';
-          if(type === 'success') icon = 'fa-check-circle';
-          if(type === 'error') icon = 'fa-circle-exclamation';
-
-          toast.innerHTML = `<i class="fa-solid ${icon}"></i> <span>${message}</span>`;
-          container.appendChild(toast);
-          
-          void toast.offsetWidth; // Reflow
-          toast.classList.add('show');
-          
-          setTimeout(() => {
-              toast.classList.remove('show');
-              setTimeout(() => toast.remove(), 400);
-          }, 4500);
-      },
-
-      saveStyleProfile() {
-          const text = document.getElementById('styleInput').value.trim();
-          if (text.length < 50) {
-              this.showToast('We need a bit more content for your style footprint (min 50 chars).', 'error');
-              return;
-          }
-          localStorage.setItem('gd_style_profile', text);
-          this.state.styleProfile = text;
-          this.showToast('Style Footprint securely captured!', 'success');
-          setTimeout(() => this.navigate('home'), 1000);
-      },
-
-      setupSpeechRecognition() {
-          const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SpeechRecognition) {
-              this.showToast('Your browser does not support Voice Input natively. Try Chrome or Edge.', 'error');
-              return;
-          }
-
-          this.state.recognition = new SpeechRecognition();
-          this.state.recognition.continuous = true;
-          this.state.recognition.interimResults = true;
-          this.state.recognition.lang = 'en-US';
-
-          this.state.recognition.onstart = () => {
-              this.state.isRecording = true;
-              document.getElementById('micBtn').classList.add('recording');
-              document.getElementById('transcriptPlaceholder').style.display = 'none';
-              document.getElementById('recordingControls').style.display = 'flex';
-          };
-
-          this.state.recognition.onresult = (event) => {
-              let interim = '';
-              let final = '';
-
-              for (let i = event.resultIndex; i < event.results.length; ++i) {
-                  if (event.results[i].isFinal) {
-                      final += event.results[i][0].transcript;
-                  } else {
-                      interim += event.results[i][0].transcript;
-                  }
-              }
-
-              this.state.finalTranscript += final;
-              this.state.interimTranscript = interim;
-
-              const displayDiv = document.getElementById('liveTranscript');
-              displayDiv.innerHTML = this.state.finalTranscript + '<span style="color:var(--muted)">' + interim + '</span>';
-              
-              const wordCount = (this.state.finalTranscript + interim).trim().split(/\s+/).filter(w => w.length > 0).length;
-              document.getElementById('wordCount').textContent = `${wordCount} words captured`;
-          };
-
-          this.state.recognition.onerror = (event) => {
-              console.error(event);
-              if(event.error === 'not-allowed') {
-                  this.showToast('Please grant microphone access permissions.', 'error');
-              }
-              this.stopRecording(false);
-          };
-
-          this.state.recognition.onend = () => {
-              if (this.state.isRecording) {
-                  try { this.state.recognition.start(); } catch(e) {}
-              }
-          };
-      },
-
-      toggleRecording() {
-          if (!this.state.recognition) return;
-          
-          if (this.state.isRecording) {
-              this.stopRecording(false); // Stop manually without generating if pressed directly
-          } else {
-              this.state.finalTranscript = '';
-              this.state.interimTranscript = '';
-              document.getElementById('liveTranscript').innerHTML = '';
-              document.getElementById('wordCount').textContent = '0 words captured';
-              document.getElementById('appResults').style.display = 'none';
-              
-              try { this.state.recognition.start(); } catch(e) {}
-          }
-      },
-
-      async stopRecording(intentToGenerate = false) {
-          if (!this.state.recognition) return;
-          
-          this.state.isRecording = false;
-          try { this.state.recognition.stop(); } catch(e) {}
-          
-          document.getElementById('micBtn').classList.remove('recording');
-          
-          if (!intentToGenerate) {
-              document.getElementById('recordingControls').style.display = 'none';
-              if(!this.state.finalTranscript) {
-                  document.getElementById('transcriptPlaceholder').style.display = 'block';
-              }
-          } else {
-              document.getElementById('recordingControls').style.display = 'none';
-              
-              const fullText = this.state.finalTranscript.trim();
-              const words = fullText.split(/\s+/).filter(w => w.length > 0).length;
-              
-              if (words < 10) {
-                  this.showToast('Please speak a bit more. The AI needs more context.', 'error');
-                  return;
-              }
-
-              if (!this.state.styleProfile) {
-                  this.showToast('You must set a Style Profile first to guide the AI.', 'error');
-                  this.navigate('profile');
-                  return;
-              }
-
-              if (!CONFIG.API_KEY || CONFIG.API_KEY === "YOUR_API_KEY_HERE" || CONFIG.API_KEY === "") {
-                  this.showToast('Error: Please inject your Gemini API Key directly into the HTML Source Code (CONFIG.API_KEY).', 'error');
-                  return;
-              }
-
-              await this.generatePosts(fullText);
-          }
-      },
-
-      async generatePosts(transcript) {
-          document.getElementById('appLoader').classList.add('active');
-          document.getElementById('appResults').style.display = 'none';
-          document.getElementById('appLoader').scrollIntoView({ behavior: 'smooth', block: 'center' });
-          
-          try {
-              const systemPrompt = `You are an expert LinkedIn ghostwriter for B2B founders.
-You write in the user's exact personal voice.
-Always output ONLY a valid JSON object, nothing else. No markdown, no preambles.
-Format requirements: { "posts": [ {"hook":"...","body":"...","cta":"..."}, {"hook":"...","body":"...","cta":"..."}, {"hook":"...","body":"...","cta":"..."} ] }`;
-
-              const userPrompt = `Here is the user's writing style footprint:
-${this.state.styleProfile}
-
-Here is their raw unstructured voice transcript:
-${transcript}
-
-Generate 3 distinct premium LinkedIn post drafts.
-Each post must:
-- Sound absolutely indistinguishable from the user's style footprint above.
-- Start with a scroll-stopping hook (first line).
-- Have a 150-250 word body with appropriate line breaks.
-- End with a soft CTA or discussion question.
-- ABSOLUTELY NOT use hashtags unless the user's style footprint explicitly does so heavily.
-- NEVER sound cheesy or "AI-generated". KEEP IT ORGANIC to B2B founders.`;
-
-              const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-pro:generateContent?key=${CONFIG.API_KEY}`, {
-                  method: 'POST',
-                  headers: {
-                      'Content-Type': 'application/json'
-                  },
-                  body: JSON.stringify({
-                      systemInstruction: {
-                          role: "system",
-                          parts: [{ text: systemPrompt }]
-                      },
-                      contents: [{
-                          role: "user",
-                          parts: [{ text: userPrompt }]
-                      }],
-                      generationConfig: {
-                          temperature: 0.7,
-                          responseMimeType: "application/json"
-                      }
-                  })
-              });
-
-              if (!response.ok) {
-                  const errJson = await response.json();
-                  throw new Error(errJson.error?.message || 'Network API response failed');
-              }
-
-              const data = await response.json();
-              let rawText = data.candidates[0].content.parts[0].text;
-              
-              // Clean out the inevitable LLM markdown wrappers
-              rawText = rawText.replace(/```json\n?/gi, '').replace(/```\n?/gi, '').trim();
-              const parsed = JSON.parse(rawText);
-              
-              if (!parsed.posts || !Array.isArray(parsed.posts)) {
-                  throw new Error('Mismatched AI data structure returned.');
-              }
-
-              this.renderResults(parsed.posts);
-              
-          } catch (error) {
-              console.error(error);
-              this.showToast(`Generation Failed: ${error.message}`, 'error');
-          } finally {
-              document.getElementById('appLoader').classList.remove('active');
-          }
-      },
-
-      renderResults(posts) {
-          const grid = document.getElementById('resultsGrid');
-          grid.innerHTML = '';
-          
-          posts.forEach((post, idx) => {
-              const fullText = `${post.hook}\n\n${post.body}\n\n${post.cta}`;
-              const charCount = fullText.length;
-              
-              const card = document.createElement('div');
-              card.className = 'app-card';
-              card.innerHTML = `
-                  <div class="demo-post-header" style="margin-bottom: 1.5rem;">
-                      <div class="demo-avatar" style="background:var(--ink); color:var(--gold);">
-                          <i class="fa-solid fa-pen-nib"></i>
-                      </div>
-                      <div>
-                          <div class="demo-post-name" style="color:var(--ink); font-family: 'DM Mono', monospace; font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase;">Draft Sequence 0${idx + 1}</div>
-                      </div>
-                  </div>
-                  <div class="demo-post-body" style="color: var(--ink); font-weight:400;">
-                      <strong style="color:var(--ink); font-size:1.15rem; line-height:1.5; font-family:'Playfair Display', serif;">${this.escapeHTML(post.hook)}</strong><br/><br/>
-                      ${this.escapeHTML(post.body).replace(/\\n/g, '<br/>').replace(/\n/g, '<br/>')}<br/><br/>
-                      <em style="color:var(--muted);">${this.escapeHTML(post.cta)}</em>
-                  </div>
-                  <div style="margin-top: 2rem; display:flex; justify-content:space-between; align-items:center; border-top:1px solid var(--border); padding-top: 1rem;">
-                      <div class="result-badge">${charCount} Chars</div>
-                      <button class="nav-cta" onclick="app.copyText(this, '${btoa(encodeURIComponent(fullText))}')" style="background:transparent!important; color:var(--ink)!important; border:1px solid var(--border);">Copy text</button>
-                  </div>
-              `;
-              grid.appendChild(card);
-              this.saveToHistory(fullText);
-          });
-
-          document.getElementById('appResults').style.display = 'block';
-          setTimeout(() => {
-              document.getElementById('appResults').scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }, 100);
-      },
-
-      saveToHistory(text) {
-          const item = {
-              id: Date.now() + Math.random().toString(36).substring(2, 9),
-              text: text,
-              date: new Date().toISOString()
-          };
-          this.state.history.unshift(item);
-          if (this.state.history.length > 30) this.state.history = this.state.history.slice(0, 30);
-          localStorage.setItem('gd_history', JSON.stringify(this.state.history));
-      },
-
-      renderHistory() {
-          const container = document.getElementById('historyContainer');
-          container.innerHTML = '';
-          
-          if (this.state.history.length === 0) {
-              container.innerHTML = `
-                  <div style="text-align:center; padding: 4rem; width: 100%; border: 1px dashed var(--border); border-radius: 4px;">
-                      <i class="fa-solid fa-ghost" style="font-size: 3rem; color:var(--border); margin-bottom: 1rem;"></i>
-                      <h3 class="how-h3" style="color:var(--muted)">Your vault is empty.</h3>
-                  </div>
-              `;
-              return;
-          }
-          
-          this.state.history.forEach(item => {
-              const dateObj = new Date(item.date);
-              const dateString = dateObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + dateObj.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
-              const div = document.createElement('div');
-              div.className = 'app-card';
-              
-              const preview = item.text.length > 200 ? item.text.substring(0, 200) + '...' : item.text;
-              
-              div.innerHTML = `
-                  <div style="display:flex; justify-content:space-between; margin-bottom: 1rem;">
-                      <span style="font-family:'DM Mono', monospace; font-size:0.75rem; color:var(--muted);">${dateString}</span>
-                  </div>
-                  <div style="font-size: 1rem; color: var(--ink); white-space: pre-wrap; line-height: 1.7; font-weight:400;">${this.escapeHTML(preview)}</div>
-                  <div style="margin-top: 2rem; border-top:1px solid var(--border); padding-top:1rem; text-align:right;">
-                      <button class="nav-cta" onclick="app.copyText(this, '${btoa(encodeURIComponent(item.text))}')" style="background:transparent!important; color:var(--gold-dim)!important; border:1px solid var(--border);">Copy Draft</button>
-                  </div>
-              `;
-              container.appendChild(div);
-          });
-      },
-
-      copyText(btnElement, encodedText) {
-          const text = decodeURIComponent(atob(encodedText));
-          navigator.clipboard.writeText(text).then(() => {
-              const prevText = btnElement.innerText;
-              btnElement.innerText = 'Copied!';
-              btnElement.style.borderColor = 'var(--gold)';
-              btnElement.style.color = 'var(--gold)';
-              setTimeout(() => {
-                  btnElement.innerText = prevText;
-                  btnElement.style.borderColor = 'var(--border)';
-                  btnElement.style.color = 'inherit';
-              }, 2000);
-              this.showToast('Post copied to clipboard.', 'success');
-          }).catch(err => {
-              this.showToast('Failed to copy. Check system permissions.', 'error');
-          });
-      },
-
-      escapeHTML(str) {
-          return str.replace(/[&<>'"]/g, 
-              tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag])
-          );
-      }
-  };
-</script>
-</body>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
 </html>
